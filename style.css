@@ -746,3 +746,227 @@ footer {
     }
 }
 
+/* ==========================================
+   PAGADUAN FAMILY - PREMIUM MESSAGE CARDS
+========================================== */
+
+#messageList {
+    width: 100%;
+    margin-top: 25px;
+}
+
+/* Card grid */
+.family-message-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+    align-items: stretch;
+}
+
+/* Individual greeting card */
+.family-message-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 190px;
+    padding: 25px;
+    overflow: hidden;
+
+    background: linear-gradient(
+        145deg,
+        #ffffff 0%,
+        #f0fffb 100%
+    );
+
+    border: 1px solid #cceee5;
+    border-radius: 20px;
+
+    box-shadow:
+        0 8px 20px rgba(8, 127, 115, 0.08),
+        0 2px 5px rgba(8, 127, 115, 0.04);
+
+    transition: all 0.3s ease;
+}
+
+/* Decorative circle */
+.family-message-card::before {
+    content: "💚";
+    position: absolute;
+    top: 15px;
+    right: 18px;
+    font-size: 28px;
+    opacity: 0.18;
+}
+
+/* Decorative background */
+.family-message-card::after {
+    content: "";
+    position: absolute;
+    width: 110px;
+    height: 110px;
+    right: -45px;
+    bottom: -55px;
+    background: #c9f3e7;
+    border-radius: 50%;
+    opacity: 0.4;
+    pointer-events: none;
+}
+
+.family-message-card:hover {
+    transform: translateY(-6px);
+    border-color: #72cdb8;
+
+    box-shadow:
+        0 15px 30px rgba(8, 127, 115, 0.14),
+        0 5px 10px rgba(8, 127, 115, 0.06);
+}
+
+/* Author name */
+.family-message-card strong {
+    position: relative;
+    z-index: 1;
+
+    display: block;
+    color: #087f73;
+    font-size: 16px;
+    font-weight: 700;
+
+    padding-bottom: 13px;
+    margin-bottom: 15px;
+
+    border-bottom: 1px solid #d9f0e9;
+}
+
+/* Message text */
+.family-message-card p {
+    position: relative;
+    z-index: 1;
+
+    flex: 1;
+
+    color: #45645e;
+    font-size: 14px;
+    line-height: 1.9;
+
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+
+    margin: 0 0 20px;
+}
+
+/* Date */
+.family-message-card small {
+    position: relative;
+    z-index: 1;
+
+    display: block;
+    color: #91aaa3;
+    font-size: 11px;
+    letter-spacing: 0.3px;
+}
+
+
+/* ==========================================
+   PAGINATION DESIGN
+========================================== */
+
+.message-pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+
+    margin-top: 30px;
+    padding: 18px 20px;
+
+    background: #f0faf7;
+    border: 1px solid #d7eee7;
+    border-radius: 15px;
+}
+
+.message-pagination span {
+    color: #66817c;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.pagination-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+.pagination-buttons button {
+    padding: 11px 19px;
+
+    color: #ffffff;
+    background: linear-gradient(135deg, #0b9685, #087568);
+
+    border: none;
+    border-radius: 10px;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.pagination-buttons button:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 12px rgba(8, 127, 115, 0.2);
+}
+
+.pagination-buttons button:disabled {
+    background: #dcebe7;
+    color: #91aaa3;
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+}
+
+
+/* Empty message */
+#messageList .empty {
+    text-align: center;
+    padding: 35px 20px;
+    color: #66817c;
+    background: #f0faf7;
+    border: 1px dashed #b8ded3;
+    border-radius: 18px;
+}
+
+
+/* ==========================================
+   RESPONSIVE DESIGN
+========================================== */
+
+@media (max-width: 600px) {
+
+    .family-message-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .family-message-card {
+        min-height: 160px;
+        padding: 21px;
+    }
+
+    .message-pagination {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: center;
+    }
+
+    .pagination-buttons {
+        width: 100%;
+    }
+
+    .pagination-buttons button {
+        flex: 1;
+        padding: 12px 8px;
+    }
+}
+
