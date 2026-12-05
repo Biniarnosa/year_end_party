@@ -1,5 +1,4 @@
 
-// Import Firebase
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 
 import {
@@ -19,7 +18,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 
 
-// Firebase configuration
+// FIREBASE CONFIGURATION
 const firebaseConfig = {
     apiKey: "AIzaSyAvrDFG5ZsDafUpDVorDy0QQepDZ20nkZY",
     authDomain: "pagaduan-family-party.firebaseapp.com",
@@ -31,70 +30,92 @@ const firebaseConfig = {
 };
 
 
-// Initialize Firebase
+// INITIALIZE FIREBASE
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const auth = getAuth(app);
 
-
-// References
-const messagesCollection = collection(db, "messages");
+const messagesRef = collection(db, "messages");
 
 let currentUser = null;
+let stopMessagesListener = null;
 
 
-// Welcome popup
+// LET'S CELEBRATE BUTTON
 window.closePopup = function () {
-    document.getElementById("welcomePopup").style.display = "none";
+    const popup = document.getElementById("welcomePopup");
+
+    if (popup) {
+        popup.style.display = "none";
+    }
 };
 
 
-// Anonymous authentication
-onAuthStateChanged(auth, (user) => {
+// STATUS MESSAGE
+function setStatus(message) {
+    document.getElementById("status").textContent = message;
+}
+
+
+// FIREBASE ANONYMOUS LOGIN
+onAuthStateChanged(auth, async (user) => {
+
     if (user) {
         currentUser = user;
-        document.getElementById("status").textContent =
-            "You're connected! You can now post a message. 💚";
+
+        setStatus("Connected to the family message wall! 💚");
+
+        startMessagesListener();
+
     } else {
-        signInAnonymously(auth).catch((error) => {
-            console.error("Authentication error:", error);
-            document.getElementById("status").textContent =
-                "Unable to connect. Please refresh the page.";
-        });
+
+        currentUser = null;
+
+        try {
+            await signInAnonymously(auth);
+
+        } catch (error) {
+            console.error("Login error:", error);
+
+            setStatus(
+                "Connection failed. Check Anonymous Authentication in Firebase."
+            );
+        }
     }
 });
 
 
-// Post family message
+// POST MESSAGE
 window.postMessage = async function () {
 
     const nameInput = document.getElementById("name");
     const messageInput = document.getElementById("message");
-    const status = document.getElementById("status");
+    const postButton = document.getElementById("postButton");
 
     const name = nameInput.value.trim();
     const message = messageInput.value.trim();
 
     if (!name || !message) {
-        status.textContent = "Please enter your name and message.";
+        setStatus("Please enter your name and message.");
         return;
     }
 
     if (name.length > 50 || message.length > 500) {
-        status.textContent =
-            "Name must be 50 characters or less and message 500 characters or less.";
+        setStatus("Name limit: 50 characters. Message limit: 500 characters.");
         return;
     }
 
     if (!currentUser) {
-        status.textContent = "Connecting to Firebase. Please wait...";
+        setStatus("Connecting to Firebase. Please wait...");
         return;
     }
 
-    status.textContent = "Posting your message...";
+    postButton.disabled = true;
+    setStatus("Posting your message...");
 
     try {
-        await addDoc(messagesCollection, {
+
+        await addDoc(messagesRef, {
             name: name,
             message: message,
             createdAt: serverTimestamp()
@@ -103,69 +124,88 @@ window.postMessage = async function () {
         nameInput.value = "";
         messageInput.value = "";
 
-        status.textContent = "Your message has been posted! 💚";
+        setStatus("Your message has been posted! 💚");
 
     } catch (error) {
-        console.error("Error posting message:", error);
-        status.textContent =
-            "Unable to post your message. Please try again.";
+
+        console.error("Posting error:", error);
+
+        setStatus(
+            "Unable to post. Please check your Firestore rules and internet connection."
+        );
+
+    } finally {
+        postButton.disabled = false;
     }
 };
 
 
-// Display messages from Firestore in real time
-function displayMessages() {
+// REAL-TIME SHARED MESSAGE WALL
+function startMessagesListener() {
 
-    const list = document.getElementById("messageList");
+    if (stopMessagesListener) return;
 
     const messagesQuery = query(
-        messagesCollection,
+        messagesRef,
         orderBy("createdAt", "desc")
     );
 
-    onSnapshot(messagesQuery, (snapshot) => {
+    stopMessagesListener = onSnapshot(
+        messagesQuery,
 
-        if (snapshot.empty) {
-            list.innerHTML =
-                '<p class="empty">Be the first to leave a family message! 💌</p>';
-            return;
-        }
+        (snapshot) => {
 
-        list.innerHTML = "";
+            const list = document.getElementById("messageList");
 
-        snapshot.forEach((documentSnapshot) => {
+            list.replaceChildren();
 
-            const item = documentSnapshot.data();
+            if (snapshot.empty) {
 
-            const card = document.createElement("div");
-            card.className = "message";
+                const empty = document.createElement("p");
+                empty.className = "empty";
+                empty.textContent =
+                    "Be the first to leave a family message! 💌";
 
-            const author = document.createElement("strong");
-            author.textContent = item.name;
+                list.appendChild(empty);
 
-            const content = document.createElement("p");
-            content.textContent = item.message;
-
-            const date = document.createElement("small");
-
-            if (item.createdAt) {
-                date.textContent =
-                    item.createdAt.toDate().toLocaleString();
-            } else {
-                date.textContent = "Just now";
+                return;
             }
 
-            card.append(author, content, date);
-            list.appendChild(card);
-        });
+            snapshot.forEach((docSnapshot) => {
 
-    }, (error) => {
-        console.error("Error loading messages:", error);
-        list.innerHTML =
-            '<p class="empty">Unable to load messages. Please refresh.</p>';
-    });
+                const item = docSnapshot.data();
+
+                const card = document.createElement("div");
+                card.className = "message";
+
+                const author = document.createElement("strong");
+                author.textContent = item.name || "Family member";
+
+                const content = document.createElement("p");
+                content.textContent = item.message || "";
+
+                const date = document.createElement("small");
+
+                if (item.createdAt) {
+                    date.textContent =
+                        item.createdAt.toDate().toLocaleString();
+                } else {
+                    date.textContent = "Just now";
+                }
+
+                card.append(author, content, date);
+
+                list.appendChild(card);
+            });
+
+        },
+
+        (error) => {
+
+            console.error("Loading error:", error);
+
+            document.getElementById("messageList").textContent =
+                "Unable to load messages. Please check your Firebase settings.";
+        }
+    );
 }
-
-
-// Start listening for family messages
-displayMessages();
