@@ -614,3 +614,135 @@ footer {
         font-size: 12px;
     }
 }
+
+/* =================================
+   PAGADUAN FAMILY MESSAGE WALL
+================================= */
+
+.family-message-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin-top: 20px;
+}
+
+.family-message-card {
+    background: #ffffff;
+    border: 1px solid #d7efea;
+    border-radius: 16px;
+    padding: 22px;
+    box-shadow: 0 5px 18px rgba(0, 100, 90, 0.07);
+    min-width: 0;
+    overflow-wrap: anywhere;
+    transition: 0.25s ease;
+}
+
+.family-message-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 9px 24px rgba(0, 100, 90, 0.13);
+}
+
+.family-message-card strong {
+    display: block;
+    color: #087f73;
+    font-size: 15px;
+    margin-bottom: 12px;
+}
+
+.family-message-card p {
+    color: #405b58;
+    font-size: 14px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    margin-bottom: 18px;
+}
+
+.family-message-card small {
+    display: block;
+    color: #8aaaa4;
+    font-size: 11px;
+    border-top: 1px solid #edf5f2;
+    padding-top: 12px;
+}
+
+
+/* PAGINATION */
+
+.message-pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 25px;
+    padding: 15px 0;
+}
+
+.message-pagination span {
+    color: #66817c;
+    font-size: 13px;
+}
+
+.pagination-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+.pagination-buttons button {
+    background: #087f73;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 11px 17px;
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.pagination-buttons button:hover:not(:disabled) {
+    background: #055f57;
+    transform: translateY(-2px);
+}
+
+.pagination-buttons button:disabled {
+    background: #dcebe8;
+    color: #91aaa5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+
+/* MOBILE RESPONSIVE */
+
+@media (max-width: 600px) {
+
+    .family-message-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .family-message-card {
+        padding: 18px;
+    }
+
+    .message-pagination {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .message-pagination span {
+        text-align: center;
+    }
+
+    .pagination-buttons {
+        width: 100%;
+    }
+
+    .pagination-buttons button {
+        flex: 1;
+        padding: 12px 10px;
+    }
+}
+
