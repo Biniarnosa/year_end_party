@@ -43,7 +43,7 @@ let stopMessagesListener = null;
 let allFamilyMessages = [];
 let currentMessagePage = 1;
 
-const messagesPerPage = 5;
+const messagesPerPage = 4;
 
 
 // WELCOME POPUP
