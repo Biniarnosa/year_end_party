@@ -1,0 +1,214 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pagaduan Family Year End Party</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<header>
+    <div class="logo">PAGADUAN <span>FAMILY</span></div>
+    <nav>
+        <a href="#home">Home</a>
+        <a href="#program">Program</a>
+        <a href="#reminders">Reminders</a>
+        <a href="#messages">Messages</a>
+    </nav>
+</header>
+
+<section class="hero" id="home">
+    <div class="hero-content">
+        <p class="subtitle">🎄 CHRISTMAS • NEW YEAR • FAMILY 🎆</p>
+        <h1>Pagaduan Family<br>Year End Party</h1>
+        <p>
+            One family, countless memories, and another year
+            to celebrate together.
+        </p>
+        <a href="#messages" class="btn">Leave a Family Message</a>
+    </div>
+</section>
+
+<main>
+
+<section class="welcome section">
+    <div class="welcome-text">
+        <p class="tag">A SPECIAL MESSAGE</p>
+        <h2>Welcome, Pagaduan Family! 💚</h2>
+        <p>
+            Christmas and New Year are special times to come together,
+            share happiness, and create unforgettable memories.
+        </p>
+        <p>
+            Let us celebrate our love, unity, and togetherness as one
+            family. May this gathering be filled with laughter, joy,
+            and wonderful memories that we will treasure forever.
+        </p>
+        <p>
+            We are excited to celebrate this special occasion with
+            everyone!
+        </p>
+        <h3>Merry Christmas and Happy New Year! 🎄</h3>
+        <p class="signature">With love, The Pagaduan Family Organizers</p>
+    </div>
+    <div class="welcome-decoration">🎄✨🎁</div>
+</section>
+
+<section class="section" id="program">
+    <div class="section-title">
+        <p class="tag">LET'S CELEBRATE</p>
+        <h2>Party Program</h2>
+        <p>Here is our schedule for the family celebration.</p>
+    </div>
+
+    <div class="program-list">
+        <div class="program-item">
+            <span>01</span>
+            <div>
+                <h3>Arrival and Registration</h3>
+                <p>Welcome family members</p>
+            </div>
+        </div>
+
+        <div class="program-item">
+            <span>02</span>
+            <div>
+                <h3>Opening Prayer</h3>
+                <p>Begin the celebration with gratitude.</p>
+            </div>
+        </div>
+
+        <div class="program-item">
+            <span>03</span>
+            <div>
+                <h3>Welcome Remarks</h3>
+                <p>Opening message from the organizers.</p>
+            </div>
+        </div>
+
+        <div class="program-item">
+            <span>04</span>
+            <div>
+                <h3>Family Activities and Presentations</h3>
+                <p>Enjoy our prepared activities and performances.</p>
+            </div>
+        </div>
+
+        <div class="program-item">
+            <span>05</span>
+            <div>
+                <h3>Food and Fellowship</h3>
+                <p>Enjoy delicious food and quality family time.</p>
+            </div>
+        </div>
+
+        <div class="program-item">
+            <span>06</span>
+            <div>
+                <h3>Exchange Gifts and Closing</h3>
+                <p>Share gifts, memories, and holiday wishes.</p>
+            </div>
+        </div>
+    </div>
+    <p class="small-note">Note: Program activities and schedule are subject to change.</p>
+</section>
+
+<section class="section" id="reminders">
+    <div class="section-title">
+        <p class="tag">IMPORTANT INFORMATION</p>
+        <h2>Party Reminders</h2>
+        <p>Let's prepare and make our celebration memorable!</p>
+    </div>
+
+    <div class="reminder-grid">
+        <div class="reminder-card dress">
+            <div class="reminder-icon">👕</div>
+            <h3>Assigned Attire</h3>
+            <h2>BLUE-GREEN / AQUA</h2>
+            <p>
+                All family members are encouraged to wear clothes
+                in blue-green or aqua shades such as turquoise,
+                teal, mint green, and aqua blue.
+            </p>
+        </div>
+
+        <div class="reminder-card">
+            <div class="reminder-icon">⏰</div>
+            <h3>Be On Time</h3>
+            <p>Please arrive on time so you won't miss the
+               exciting activities and program.</p>
+        </div>
+
+        <div class="reminder-card">
+            <div class="reminder-icon">🎁</div>
+            <h3>Exchange Gifts</h3>
+            <p>Remember to bring your exchange gift if you are
+               participating.</p>
+        </div>
+
+        <div class="reminder-card">
+            <div class="reminder-icon">📸</div>
+            <h3>Capture Memories</h3>
+            <p>Bring your smiles and take pictures with
+               your loved ones!</p>
+        </div>
+    </div>
+</section>
+
+<section class="section messages-section" id="messages">
+    <div class="section-title">
+        <p class="tag">WORDS FROM THE HEART</p>
+        <h2>Family Message Wall 💌</h2>
+        <p>Leave a message, greeting, or special memory for the family.</p>
+    </div>
+
+    <div class="message-container">
+        <div class="message-form">
+            <h3>Write a Message</h3>
+            <input type="text" id="name" placeholder="Your name">
+            <textarea id="message" placeholder="Write your message here..."></textarea>
+            <button onclick="postMessage()">Post Message 💚</button>
+            <p id="status"></p>
+        </div>
+
+        <div class="posted-messages">
+            <h3>Messages from Our Family</h3>
+            <div id="messageList">
+                <p class="empty">Loading family messages...</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="final-message">
+    <h2>Family is where the memories begin. 💚</h2>
+    <p>May our family continue to grow in love, happiness, and unity.</p>
+    <h3>Merry Christmas & Happy New Year!</h3>
+</section>
+
+</main>
+
+<footer>
+    <p>© 2026 Pagaduan Family Year End Party</p>
+    <p>Made with 💚 for the whole family.</p>
+</footer>
+
+<!-- Welcome popup -->
+<div class="popup" id="welcomePopup">
+    <div class="popup-content">
+        <div class="popup-icon">🎄✨🎆</div>
+        <h2>Welcome, Pagaduan Family!</h2>
+        <p>
+            We are happy to have you here!
+            Let's celebrate love, unity, and togetherness.
+        </p>
+        <button onclick="closePopup()">Let's Celebrate! 💚</button>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
