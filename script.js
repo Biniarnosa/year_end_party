@@ -40,8 +40,13 @@ const messagesRef = collection(db, "messages");
 let currentUser = null;
 let stopMessagesListener = null;
 
+let allFamilyMessages = [];
+let currentMessagePage = 1;
 
-// LET'S CELEBRATE BUTTON
+const messagesPerPage = 5;
+
+
+// WELCOME POPUP
 window.closePopup = function () {
     const popup = document.getElementById("welcomePopup");
 
@@ -51,13 +56,13 @@ window.closePopup = function () {
 };
 
 
-// STATUS MESSAGE
+// STATUS
 function setStatus(message) {
     document.getElementById("status").textContent = message;
 }
 
 
-// FIREBASE ANONYMOUS LOGIN
+// ANONYMOUS AUTHENTICATION
 onAuthStateChanged(auth, async (user) => {
 
     if (user) {
@@ -68,24 +73,22 @@ onAuthStateChanged(auth, async (user) => {
         startMessagesListener();
 
     } else {
-
         currentUser = null;
 
         try {
             await signInAnonymously(auth);
-
         } catch (error) {
-            console.error("Login error:", error);
+            console.error("Authentication error:", error);
 
             setStatus(
-                "Connection failed. Check Anonymous Authentication in Firebase."
+                "Unable to connect. Please enable Anonymous Authentication in Firebase."
             );
         }
     }
 });
 
 
-// POST MESSAGE
+// POST FAMILY MESSAGE
 window.postMessage = async function () {
 
     const nameInput = document.getElementById("name");
@@ -124,6 +127,9 @@ window.postMessage = async function () {
         nameInput.value = "";
         messageInput.value = "";
 
+        // Return to first page to show the newest message.
+        currentMessagePage = 1;
+
         setStatus("Your message has been posted! 💚");
 
     } catch (error) {
@@ -131,7 +137,7 @@ window.postMessage = async function () {
         console.error("Posting error:", error);
 
         setStatus(
-            "Unable to post. Please check your Firestore rules and internet connection."
+            "Unable to post. Check your Firestore rules and internet connection."
         );
 
     } finally {
@@ -140,7 +146,7 @@ window.postMessage = async function () {
 };
 
 
-// REAL-TIME SHARED MESSAGE WALL
+// REAL-TIME FIRESTORE LISTENER
 function startMessagesListener() {
 
     if (stopMessagesListener) return;
@@ -155,57 +161,161 @@ function startMessagesListener() {
 
         (snapshot) => {
 
-            const list = document.getElementById("messageList");
+            allFamilyMessages = snapshot.docs.map(doc => ({
+                id: doc.id,
+                ...doc.data()
+            }));
 
-            list.replaceChildren();
+            const totalPages = Math.max(
+                1,
+                Math.ceil(allFamilyMessages.length / messagesPerPage)
+            );
 
-            if (snapshot.empty) {
-
-                const empty = document.createElement("p");
-                empty.className = "empty";
-                empty.textContent =
-                    "Be the first to leave a family message! 💌";
-
-                list.appendChild(empty);
-
-                return;
+            if (currentMessagePage > totalPages) {
+                currentMessagePage = totalPages;
             }
 
-            snapshot.forEach((docSnapshot) => {
-
-                const item = docSnapshot.data();
-
-                const card = document.createElement("div");
-                card.className = "message";
-
-                const author = document.createElement("strong");
-                author.textContent = item.name || "Family member";
-
-                const content = document.createElement("p");
-                content.textContent = item.message || "";
-
-                const date = document.createElement("small");
-
-                if (item.createdAt) {
-                    date.textContent =
-                        item.createdAt.toDate().toLocaleString();
-                } else {
-                    date.textContent = "Just now";
-                }
-
-                card.append(author, content, date);
-
-                list.appendChild(card);
-            });
-
+            displayMessages();
         },
 
         (error) => {
 
-            console.error("Loading error:", error);
+            console.error("Firestore error:", error);
 
             document.getElementById("messageList").textContent =
                 "Unable to load messages. Please check your Firebase settings.";
         }
     );
+}
+
+
+// DISPLAY FIVE MESSAGES PER PAGE
+function displayMessages() {
+
+    const list = document.getElementById("messageList");
+
+    list.replaceChildren();
+
+    const totalMessages = allFamilyMessages.length;
+
+    const totalPages = Math.max(
+        1,
+        Math.ceil(totalMessages / messagesPerPage)
+    );
+
+    if (totalMessages === 0) {
+
+        const empty = document.createElement("p");
+
+        empty.className = "empty";
+        empty.textContent =
+            "Be the first to leave a family message! 💌";
+
+        list.appendChild(empty);
+
+        return;
+    }
+
+    const startIndex =
+        (currentMessagePage - 1) * messagesPerPage;
+
+    const currentMessages = allFamilyMessages.slice(
+        startIndex,
+        startIndex + messagesPerPage
+    );
+
+
+    // MESSAGE CARD GRID
+    const grid = document.createElement("div");
+
+    grid.className = "family-message-grid";
+
+    currentMessages.forEach(item => {
+
+        const card = document.createElement("div");
+
+        card.className = "family-message-card";
+
+        const author = document.createElement("strong");
+
+        author.textContent = "💚 " + (item.name || "Family Member");
+
+        const content = document.createElement("p");
+
+        content.textContent = item.message || "";
+
+        const date = document.createElement("small");
+
+        date.textContent = item.createdAt
+            ? item.createdAt.toDate().toLocaleString()
+            : "Just now";
+
+        card.append(author, content, date);
+
+        grid.appendChild(card);
+    });
+
+    list.appendChild(grid);
+
+
+    // PAGINATION
+    const pagination = document.createElement("div");
+
+    pagination.className = "message-pagination";
+
+    const info = document.createElement("span");
+
+    info.textContent =
+        `Showing ${startIndex + 1}-${Math.min(
+            startIndex + messagesPerPage,
+            totalMessages
+        )} of ${totalMessages} messages`;
+
+
+    const controls = document.createElement("div");
+
+    controls.className = "pagination-buttons";
+
+
+    // PREVIOUS BUTTON
+    const previous = document.createElement("button");
+
+    previous.textContent = "← Previous";
+
+    previous.disabled = currentMessagePage === 1;
+
+    previous.onclick = () => {
+
+        if (currentMessagePage > 1) {
+
+            currentMessagePage--;
+
+            displayMessages();
+        }
+    };
+
+
+    // NEXT BUTTON
+    const next = document.createElement("button");
+
+    next.textContent = "Next →";
+
+    next.disabled = currentMessagePage >= totalPages;
+
+    next.onclick = () => {
+
+        if (currentMessagePage < totalPages) {
+
+            currentMessagePage++;
+
+            displayMessages();
+        }
+    };
+
+
+    controls.append(previous, next);
+
+    pagination.append(info, controls);
+
+    list.appendChild(pagination);
 }
